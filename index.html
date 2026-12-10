@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<!--
+  Página de regalo — versión navideña tipo app.
+  CÓMO AÑADIR UNA CARTA NUEVA: busca el array "CARTAS" dentro de <script>,
+  copia un bloque, pégalo antes del cierre "]" y cambia fecha / título / contenido.
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFF3D6">
+<title>Para ti</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23FFD95C'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%236B4A2B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --y2:#FFE98A;--y3:#FFD95C;--y4:#FFC93C;--cream:#FFFBF2;--cream2:#FFF4E0;
+  --rose:#FFD6E0;--red:#C8323C;--pine:#2F6B4F;--ink:#4A3B2A;--ink2:#7A6650;
+  --ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --tab:calc(72px + env(safe-area-inset-bottom,0px));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}html.lock{overflow:hidden}
+body{margin:0;background:var(--cream);color:var(--ink);overflow-x:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
+button{font-family:inherit;color:inherit}
+.ic{width:1.2em;height:1.2em;display:inline-block;vertical-align:-.24em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sf{fill:none;stroke:none}
+:focus-visible{outline:3px solid var(--y4);outline-offset:3px}
+.script{font-family:'Caveat',cursive;font-weight:700}
+.wrap{max-width:640px;margin:0 auto;padding:0 22px}
+
+/* fondo */
+.mesh{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(160deg,#FFFBF2,#FFF1DC)}
+.blob{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 60s ease-in-out infinite alternate}
+.b1{background:var(--y2);top:-28vmax;left:-22vmax}
+.b2{background:#FFC4CB;bottom:-28vmax;right:-22vmax;animation-duration:75s}
+.b3{background:#CFE6D6;top:35%;left:40%;width:46vmax;height:46vmax;opacity:.4;animation-duration:90s}
+@keyframes drift{to{transform:translate(12vmax,8vmax) rotate(40deg) scale(1.15)}}
+.lights{position:fixed;top:0;left:0;right:0;height:14px;z-index:60;pointer-events:none;
+  background:radial-gradient(circle at 12px 5px,var(--red) 0 3.5px,transparent 4px),radial-gradient(circle at 36px 7px,var(--y4) 0 3.5px,transparent 4px),radial-gradient(circle at 60px 5px,var(--pine) 0 3.5px,transparent 4px),radial-gradient(circle at 84px 7px,#fff 0 3.5px,transparent 4px);
+  background-size:96px 14px;background-repeat:repeat-x;padding-top:env(safe-area-inset-top,0px);animation:twinkle 2.6s ease-in-out infinite alternate;opacity:.9}
+@keyframes twinkle{from{opacity:.55}to{opacity:1}}
+.snow{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-12px;color:#fff;text-shadow:0 0 6px rgba(120,150,200,.55);animation:fall linear infinite}
+.flake.sn{color:#cfe2f7}
+@keyframes fall{to{transform:translate(var(--dx),108vh) rotate(360deg)}}
+.petal{position:fixed;z-index:300;pointer-events:none;width:22px;height:22px}
+.petal svg,.flake svg{display:block;width:100%;height:100%}
+
+/* liquid glass */
+.glass{background:rgba(255,255,255,.26);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+  border:1px solid rgba(255,255,255,.65);border-radius:28px;box-shadow:0 12px 40px rgba(150,110,30,.13),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.2)}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:13px 24px;font-weight:700;font-size:1rem;
+  background:linear-gradient(180deg,rgba(255,233,138,.9),rgba(255,201,60,.82));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 8px 24px rgba(255,201,60,.35),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s var(--spring);-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.96)}
+.btn.soft{background:rgba(255,255,255,.45);box-shadow:0 6px 20px rgba(150,110,30,.1),inset 0 1px 0 rgba(255,255,255,.7);padding:10px 16px;font-size:.88rem}
+.btn:disabled{opacity:.45;cursor:default}
+.round{width:40px;height:40px;padding:0;border-radius:50%}
+.reveal{animation:rev .7s var(--ease) both}
+@keyframes rev{from{opacity:0;transform:translateY(20px);filter:blur(8px)}}
+
+/* vistas */
+main{position:relative;z-index:2}
+.view{display:none;min-height:100svh;padding:calc(34px + env(safe-area-inset-top,0px)) 0 calc(var(--tab) + 110px)}
+.view.on{display:block;animation:rev .5s var(--ease) both}
+.eyebrow{font-size:1.6rem;color:var(--ink2)}
+.hero{position:relative;text-align:center;padding:30px 24px 0;display:flex;flex-direction:column;align-items:center}
+.sf-btn{background:none;border:0;padding:6px;cursor:pointer;position:relative;filter:drop-shadow(0 10px 22px rgba(255,201,60,.5));-webkit-tap-highlight-color:transparent}
+.sf-btn svg{width:100px;height:100px;display:block;animation:spin 50s linear infinite}
+.sf-btn .hat{position:absolute;top:-6px;right:-4px;width:46px;height:46px;transform:rotate(18deg);animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{font-family:'Fraunces',serif;font-size:clamp(2.5rem,11vw,4.2rem);line-height:1.05;margin:4px 0 14px}
+.hero p{max-width:420px;margin:0 auto;line-height:1.6;color:var(--ink2);font-weight:500}
+.counter{margin-top:34px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.unit{width:76px;padding:14px 0;border-radius:24px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.num{font-size:1.8rem;font-weight:800;font-variant-numeric:tabular-nums;display:inline-block}
+.num.tick{animation:pop .5s var(--spring)}
+@keyframes pop{35%{transform:scale(1.15);text-shadow:0 0 18px rgba(255,201,60,.95)}}
+.lbl{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--ink2);text-transform:uppercase}
+.since{margin-top:20px;font-size:.92rem;font-weight:600;color:var(--ink2)}
+.meses{display:inline-block;margin-top:10px;padding:7px 18px;border-radius:999px;background:rgba(255,233,138,.65);border:1px solid rgba(255,255,255,.7);font-weight:700;font-size:.84rem;color:var(--ink)}
+.xmas{position:relative;margin:56px auto 0;max-width:420px;padding:16px 20px;text-align:center;font-weight:600;line-height:1.5}
+.xmas b{color:var(--red)}
+
+/* cartas */
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 22px 4px;max-width:640px;margin:0 auto}
+.head h2{font-family:'Fraunces',serif;font-size:2.1rem}
+.head p{margin:4px 0 0;color:var(--ink2);font-weight:500;font-size:.92rem}
+.filt{position:relative;flex:none}
+.filt .dotb{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #fff;display:none}
+.filt.active .dotb{display:block}
+.list{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.carta{appearance:none;width:100%;text-align:left;font:inherit;position:relative;padding:16px 18px;display:flex;align-items:center;gap:15px;cursor:pointer;transition:transform .25s var(--spring);-webkit-tap-highlight-color:transparent;animation:rev .6s var(--ease) both;animation-delay:calc(var(--i,0)*50ms)}
+.carta:active{transform:scale(.97)}
+.carta.locked{opacity:.8;background:rgba(255,255,255,.14);cursor:default}
+.carta.shake .ci{animation:shake .5s ease}
+@keyframes shake{20%{transform:rotate(-14deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+.ci{flex:none;width:50px;height:50px;display:grid;place-items:center;border-radius:17px;background:rgba(255,233,138,.65)}
+.ci .ic{width:25px;height:25px}
+.carta:not(.locked) .ci{background:linear-gradient(160deg,rgba(255,214,224,.85),rgba(255,233,138,.7));color:var(--red)}
+.carta.locked .ci{background:rgba(207,230,214,.75);color:var(--pine)}
+.cb{flex:1;min-width:0}
+.cd{font-size:.76rem;font-weight:700;letter-spacing:.04em;color:#B7852A}
+.ct{font-family:'Fraunces',serif;font-size:1.12rem;font-weight:700;margin-top:3px}
+.cs{font-size:.82rem;font-weight:500;color:var(--ink2);margin-top:3px}
+.sticker{position:absolute;top:-10px;right:16px;display:inline-flex;align-items:center;gap:4px;padding:3px 11px 3px 8px;border-radius:999px;background:linear-gradient(180deg,#e8505a,var(--red));color:#fff;font-size:.76rem;font-weight:700;box-shadow:0 4px 12px rgba(200,50,60,.35)}
+.empty{text-align:center;padding:40px 20px;font-weight:600;color:var(--ink2)}
+.note{text-align:center;color:var(--ink2);font-weight:600;font-size:.9rem;margin-top:22px}
+.ver-todas{display:flex;justify-content:center;margin-top:20px}
+.ver-todas .btn{width:100%;max-width:320px}
+
+/* sorpresa */
+.closing{text-align:center;padding:20px 24px}
+.closing h2{font-family:'Fraunces',serif;font-size:clamp(2rem,8vw,2.8rem);line-height:1.15}
+.heart-ic{width:44px;height:44px;color:var(--red);margin-bottom:10px}
+.memorial{margin:0 auto 34px;max-width:340px;padding:26px 20px}
+.memorial svg.sf{width:100px;height:100px;display:block;margin:0 auto 8px}
+.memorial b{font-size:1.5rem;font-family:'Fraunces',serif}
+.special-note{position:relative;padding:20px 18px;text-align:center;margin:30px auto 0;max-width:320px}
+.sn-title{display:inline-flex;align-items:center;gap:6px;color:var(--red);font-weight:800;font-size:.86rem;letter-spacing:.04em}
+.sn-text{display:block;font-size:.92rem;font-weight:600;line-height:1.45;margin-top:6px}
+.sn-count{display:block;margin-top:10px;font-size:.84rem;font-weight:600}
+.sn-count b{font-size:1.4rem;font-weight:800}
+footer{text-align:center;padding:30px 24px 0;font-size:1.5rem;color:var(--ink2)}
+
+/* tab bar */
+.tabbar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(92vw,420px);z-index:100;display:flex;padding:7px;gap:4px;border-radius:999px}
+.tab{flex:1;appearance:none;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:999px;font-size:.72rem;font-weight:700;color:var(--ink2);cursor:pointer;transition:background .3s var(--ease),color .3s;-webkit-tap-highlight-color:transparent}
+.tab .ic{width:23px;height:23px}
+.tab[aria-current="page"]{background:rgba(255,255,255,.7);color:var(--red);box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(150,110,30,.15)}
+
+/* bottom sheet (filtro) */
+.sheet-back{position:fixed;inset:0;z-index:200;background:rgba(74,59,42,.28);opacity:0;pointer-events:none;transition:opacity .35s var(--ease);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+.sheet-back.show{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:640px;max-height:80svh;border-radius:32px 32px 0 0;background:rgba(255,251,242,.82);padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;transform:translateY(100%);transition:transform .5s var(--spring)}
+.sheet-back.show .sheet{transform:none}
+.grab{width:42px;height:5px;border-radius:99px;background:rgba(74,59,42,.25);margin:0 auto 12px}
+.sh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sh-head h3{font-family:'Fraunces',serif;font-size:1.35rem}
+.sh-body{overflow-y:auto}
+.grp{margin:14px 0 8px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;cursor:pointer;border:1px solid rgba(255,255,255,.8);border-radius:999px;padding:10px 16px;font-weight:700;font-size:.9rem;background:rgba(255,255,255,.5);transition:transform .15s var(--spring)}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,#e8505a,var(--red));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(200,50,60,.3)}
+
+/* modal carta */
+.modal-back{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;perspective:1200px;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));background:rgba(255,224,210,.38);opacity:0;pointer-events:none;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:opacity .4s var(--ease),backdrop-filter .5s,-webkit-backdrop-filter .5s}
+.modal-back.show{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.letter-wrap{position:relative;width:100%;max-width:440px;transform:translateY(40px) rotateX(-8deg);transform-origin:50% 100%;transition:transform .6s var(--spring)}
+.modal-back.show .letter-wrap{transform:none}
+.letter{background:rgba(255,251,242,.9);border:1px solid rgba(255,255,255,.85);border-radius:28px;max-height:calc(100svh - 190px);overflow-y:auto;padding:38px 26px 28px;box-shadow:0 24px 60px rgba(150,110,30,.2),inset 0 1px 0 #fff;overscroll-behavior:contain}
+.letter-date{font-size:.78rem;font-weight:700;letter-spacing:.04em;color:#B7852A}
+.letter h3{font-family:'Fraunces',serif;margin-top:8px;font-size:1.55rem;line-height:1.2}
+.letter-body{font-family:'Caveat',cursive;font-size:1.5rem;line-height:2rem;margin-top:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:500;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(2rem - 1px),rgba(200,50,60,.18) calc(2rem - 1px),rgba(200,50,60,.18) 2rem);background-position:0 .15rem}
+.letter-close{position:absolute;top:-16px;right:-6px;z-index:6}
+.letter-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.letter-nav[hidden]{display:none}
+.nav-count{font-weight:700;font-size:.9rem;color:var(--ink2)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:400;transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:transform .4s var(--spring),opacity .25s;background:rgba(74,59,42,.86);color:var(--cream);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-weight:600;font-size:.9rem;line-height:1.4;padding:12px 20px;border-radius:999px;text-align:center;max-width:min(92vw,380px)}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.snd{position:fixed;top:calc(22px + env(safe-area-inset-top,0px));right:12px;z-index:90}
+
+/* navidad */
+.garland{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:0;right:0;height:34px;z-index:59;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='34'%3E%3Cpath d='M0 6Q30 30 60 6T120 6' fill='none' stroke='%232F6B4F' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M0 6Q30 30 60 6T120 6' fill='none' stroke='%234E9470' stroke-width='1.5' stroke-dasharray='2 5'/%3E%3Ccircle cx='30' cy='19' r='3.5' fill='%23C8323C'/%3E%3Ccircle cx='36' cy='21' r='3' fill='%23C8323C'/%3E%3Ccircle cx='90' cy='19' r='3.5' fill='%23C8323C'/%3E%3Ccircle cx='96' cy='21' r='3' fill='%23C8323C'/%3E%3C/svg%3E") repeat-x top}
+.orn{position:absolute;top:var(--y);width:30px;height:30px;border-radius:50%;pointer-events:none;border:1px solid rgba(255,255,255,.7);background:radial-gradient(circle at 32% 28%,#fff 0 9%,transparent 11%),linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 8px 18px rgba(150,60,60,.25),inset 0 -6px 10px rgba(0,0,0,.08);transform-origin:50% calc(var(--y) * -1);animation:sway 4.5s ease-in-out infinite alternate}
+.orn::before{content:"";position:absolute;left:50%;bottom:100%;width:1.5px;height:calc(var(--y) + 40px);margin-left:-.75px;background:rgba(122,102,80,.5)}
+.orn::after{content:"";position:absolute;left:50%;top:-5px;width:10px;height:6px;margin-left:-5px;border-radius:2px;background:#E5B94B}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.tree{position:absolute;left:50%;top:-40px;width:60px;height:60px;margin-left:-30px;filter:drop-shadow(0 6px 10px rgba(47,107,79,.35))}
+.letter-wrap::before{content:"";position:absolute;left:30px;right:30px;top:-1px;height:7px;border-radius:0 0 8px 8px;z-index:5;background:repeating-linear-gradient(135deg,var(--red) 0 8px,#fff 8px 16px)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;z-index:1;pointer-events:none;background:radial-gradient(120% 100% at 50% 100%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .blob,.sf-btn svg,.lights,.flake,.orn{animation:none!important}
+  .view.on,.reveal,.carta{animation:none}
+  .sheet,.letter-wrap,.modal-back,.sheet-back,.toast{transition-duration:.01s!important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 5.5 8-5.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5C5 15 3 11.5 3 8.8A4.6 4.6 0 0 1 7.6 4.2c1.8 0 3.4 1 4.4 2.6 1-1.6 2.6-2.6 4.4-2.6A4.6 4.6 0 0 1 21 8.8c0 2.7-2 6.2-9 11.7Z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-9"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C9 8 7.5 6.5 8 5s3 0 4 3c1-3 4-4.500 4-3s-1 3-4 3"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c.8 5 3.500 8 9 9-5.500 1-8.200 4-9 9-.8-5-3.500-8-9-9 5.500-1 8.200-4 9-9Z"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c1 1.600 2.200 2.300 3.500 2.300s2.500-.7 3.500-2.300M9 9.500h.01M15 9.500h.01"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.400-5.700M20 4v4.500h-4.500"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5M21 9.500l-5 5"/></symbol>
+  <symbol id="i-sf" viewBox="0 0 64 64">
+    <g fill="#FFD95C"><ellipse id="pt" cx="32" cy="12" rx="6" ry="12"/>
+      <use href="#pt" transform="rotate(45 32 32)"/><use href="#pt" transform="rotate(90 32 32)"/><use href="#pt" transform="rotate(135 32 32)"/>
+      <use href="#pt" transform="rotate(180 32 32)"/><use href="#pt" transform="rotate(225 32 32)"/><use href="#pt" transform="rotate(270 32 32)"/><use href="#pt" transform="rotate(315 32 32)"/></g>
+    <circle cx="32" cy="32" r="11" fill="#6B4A2B"/>
+    <g fill="#A8784A"><circle cx="28" cy="29" r="1.300"/><circle cx="35" cy="28" r="1.300"/><circle cx="32" cy="33" r="1.300"/><circle cx="27" cy="36" r="1.300"/><circle cx="37" cy="36" r="1.300"/></g>
+  </symbol>
+  <symbol id="i-hat" viewBox="0 0 64 64"><path d="M10 48c4-22 14-34 34-34 6 0 10 4 8 8-6-2-12 0-14 8-2 8 2 14 4 18Z" fill="#C8323C"/><rect x="6" y="44" width="52" height="12" rx="6" fill="#fff"/><circle cx="50" cy="16" r="7" fill="#fff"/></symbol>
+  <symbol id="i-petal" viewBox="0 0 24 24"><path d="M12 2C17 7 17 17 12 22 7 17 7 7 12 2Z" fill="#FFD95C"/></symbol>
+  <symbol id="i-flake" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></symbol>
+  <symbol id="i-snowflake" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 64 64"><rect x="28" y="52" width="8" height="8" rx="2" fill="#7A5230"/><path d="M32 18 14 38h8L10 52h44L42 38h8Z" fill="#2F6B4F"/><path d="M32 6l3 6.500 7 .8-5.200 4.700 1.500 7L32 21.600 25.700 25l1.500-7-5.200-4.700 7-.8Z" fill="#FFD95C"/><circle cx="26" cy="44" r="2.600" fill="#C8323C"/><circle cx="38" cy="47" r="2.600" fill="#FFD95C"/><circle cx="31" cy="33" r="2.200" fill="#FFD6E0"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</defs></svg>
+
+<div class="mesh" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="lights" aria-hidden="true"></div>
+<div class="garland" aria-hidden="true"></div>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<button class="btn soft round snd" id="snd" type="button" aria-label="Silenciar sonidos" aria-pressed="false"></button>
+
+<main id="app">
+  <!-- INICIO -->
+  <section class="view on" id="v-home" aria-label="Inicio">
+    <div class="hero">
+      <i class="orn" style="--y:70px;--c1:#ff8a94;--c2:#C8323C;left:5%"></i>
+      <i class="orn" style="--y:120px;--c1:#FFE98A;--c2:#E5B94B;left:20%"></i>
+      <i class="orn" style="--y:90px;--c1:#9CD3B3;--c2:#2F6B4F;right:6%"></i>
+      <button class="sf-btn" id="heart-btn" data-sfx="sparkle" type="button" aria-label="Lluvia de pétalos">
+        <svg class="sf" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-sf"/></svg>
+        <svg class="sf hat" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hat"/></svg>
+      </button>
+      <div class="eyebrow script">un rincón solo para ti</div>
+      <h1>Para mi persona<br>favorita</h1>
+      <p>Aquí guardo los días que llevamos juntos contados uno a uno, y algunas cartas que te iré dejando por el camino.</p>
+      <div class="counter">
+        <div class="unit glass"><span class="num" id="c-days">0</span><span class="lbl">días</span></div>
+        <div class="unit glass"><span class="num" id="c-hours">0</span><span class="lbl">horas</span></div>
+        <div class="unit glass"><span class="num" id="c-mins">0</span><span class="lbl">min</span></div>
+        <div class="unit glass"><span class="num" id="c-secs">0</span><span class="lbl">seg</span></div>
+      </div>
+      <div class="since">Desde el 10 de noviembre de 2024 hasta el infinito <svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><br><span class="meses" id="meses"></span></div>
+      <div class="xmas glass"><svg class="tree" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tree"/></svg><span id="xmas-txt"></span></div>
+    </div>
+  </section>
+
+  <!-- CARTAS -->
+  <section class="view" id="v-cartas" aria-label="Cartas">
+    <div class="head">
+      <div><h2>Cartas para ti</h2><p>El día 10 de cada mes se añade una carta nueva.</p></div>
+      <div class="filt" id="filt"><button class="btn soft round" id="filt-btn" type="button" data-sfx="open" aria-label="Filtrar cartas"><svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg></button><span class="dotb"></span></div>
+    </div>
+    <div class="wrap">
+      <div class="list" id="list"></div>
+      <div class="ver-todas"><button class="btn" id="ver-todas" type="button" data-sfx="open">Ver todas las cartas</button></div>
+    </div>
+  </section>
+
+  <!-- SORPRESA -->
+  <section class="view" id="v-sorpresa" aria-label="Sorpresa">
+    <div class="closing">
+      <div class="memorial glass"><svg class="sf" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-sf"/></svg><b>10.11.2024 → ∞</b></div>
+      <h2><svg class="ic heart-ic" aria-hidden="true"><use href="#i-heart"/></svg><br>Gracias por ser mi<br>persona favorita.</h2>
+      <div class="special-note glass">
+        <span class="sn-title"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg> !!</span>
+        <span class="sn-text">El 24 de diciembre la página vuelve a cambiar.</span>
+        <span class="sn-count" id="sn-count">Faltan <b id="special-days">—</b> días. Ya casi!! <svg class="ic" aria-hidden="true"><use href="#i-smile"/></svg></span>
+      </div>
+    </div>
+    <footer class="script">hecho con cariño, para ti <svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></footer>
+  </section>
+</main>
+
+<nav class="tabbar glass" aria-label="Navegación">
+  <button class="tab" data-v="home" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Inicio</button>
+  <button class="tab" data-v="cartas" type="button"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Cartas</button>
+  <button class="tab" data-v="sorpresa" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Sorpresa</button>
+</nav>
+
+<div class="sheet-back" id="sheet-back"><div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="grab"></div>
+  <div class="sh-head"><h3 id="sheet-title"></h3><button class="btn soft round" id="sheet-close" data-sfx="close" type="button" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="sh-body" id="sheet-body"></div>
+</div></div>
+
+<div class="modal-back" id="modal">
+  <div class="letter-wrap" role="dialog" aria-modal="true" aria-labelledby="letter-title">
+    <button class="btn soft round letter-close" id="letter-close" data-sfx="close" type="button" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <article class="letter" id="letter-scroll"><div class="letter-date" id="letter-date"></div><h3 id="letter-title"></h3><div class="letter-body" id="letter-body"></div></article>
+    <div class="letter-nav" id="letter-nav" hidden>
+      <button class="btn soft" id="letter-prev" data-sfx="swipe" type="button"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg> Anterior</button>
+      <span class="nav-count" id="letter-count"></span>
+      <button class="btn soft" id="letter-next" data-sfx="swipe" type="button">Siguiente <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   CÓMO AÑADIR UNA CARTA NUEVA
+   Copia un bloque, pégalo antes del "]" y cambia fecha (AAAA-MM-DD),
+   titulo y contenido. El candado y la cuenta atrás se generan solos.
+   ============================================================ */
+/* ===== CARTAS_START ===== */
+const CARTAS = [
+  {
+    fecha: "2026-07-10",
+    titulo: "Un pequeño rincón para ti",
+    contenido: `Querida Lissyanet,
+Si estás leyendo esto es porque por fin te enseñé este rincón que llevaba tiempo preparando para ti. No es gran cosa a primera vista pero confío en que te va a gustar. Esta pagina es un recordatorio más del amor que siento por vos, la verdad quería darte un regalo por tu “cumpleaños” pero no tenia presupuesto asi que se me ocurrio la idea de crear un pequeño lugar donde siempre que quieras puedes leer las cartas que te escribo y… ya se que no es un bolso ni un rimel, pero igual es con mucho amor. Como ya pudiste ver aun hay cartas que no se han desbloqueado asi que toca esperar. Realmente espero que esto te guste. Y una vez más.
+                         
+                                     Con mucho amor, 
+                                                      Gabriel.`
+  },
+  {
+    fecha: "2026-07-19",
+    titulo: "Para sacarte una sonrisa",
+    contenido: `Querida Lissyanet,
+Si ves esta carta significa que realmente te gustó este pequeño espacio que creé para vos. la verdad, a veces no sé muy bien qué ponerte en una carta sin que suene repetitivo, pero realmente me gusta escribirte, tan solo por el simple hecho de ver una sonrisa en tu hermoso rostro mientras la leés. Quiero aprovechar este espacio para poder expresar mis sentimientos hacia vos de una manera más sencilla. No importa si lo leés hoy, dentro de una semana o incluso dentro de varios meses. Mi intención es que cada vez que abras esta página puedas sentir un pedacito de todo el cariño con el que la hice. Gracias por tomarte el tiempo de leer esto y por ser la persona que me inspira a hacer todas estas pequeñas locuras. Ojalá esta carta consiga sacarte una sonrisa, aunque sea una chiquita, porque con eso ya sentiría que valió completamente la pena escribirla.
+                            Con todo mi amor,
+                                               Gabriel.`
+  },
+  {
+    fecha: "2026-07-31",
+    titulo: "Necesitaba desahogarme",
+    contenido: `Querida Lissyanet,
+
+Hola, no sé si llegues a ver esto. La verdad, esta carta no es de amor, pero ya sabes que una de las formas más simples que tengo para expresar mis sentimientos es escribirte. Estos últimos días han sido muy difíciles para mí, han pasado demasiadas cosas y siento que yo estoy en el medio de todo; siento que yo soy lo que estorba. Tal vez no debería tomarme esto de esta manera, pero por mucho que lo intente, se me hace muy difícil. Ciertamente creo que la forma en la que me siento se debe a que soy muy sensible. Esto no debería afectarme tanto, pero ya sabes que a veces convierto un pequeño grano de arena en un enorme desierto. Yo sé que tú no tienes nada que ver con esto y tampoco quiero que te sientas mal ni mucho menos. A veces me pongo a pensar por qué me pasan este tipo de cosas a mí; o sea, ya sé que no he sido un santo, pero siempre intento que todo salga bien aunque no me beneficie, y a cambio solo me pasan cosas malas. La verdad, lo que más me molesta de todo es que Tulu se haya perdido. Él es muy importante para mí y le tengo mucho cariño, y si no aparece nunca más, no sé cómo podré acostumbrarme. Tal vez solamente debería intentar cambiar mi forma de llevar las cosas y no ser tan sensible… es una tontería, eso ya me lo he dicho mil veces y no lo he podido cambiar. Pero bueno, solamente se puede hacer una cosa y es seguir adelante, pase lo que pase.
+
+                                         Con amor, 
+                                                    Gabriel.`
+  },
+  {
+    fecha: "2026-09-10",
+    titulo: "Mi Niña\u{1F4AB}",
+    contenido: `Mi princesa, 
+
+Esta carta la escribo mientras pienso en lo mucho que me gustaría que estuvieras aquí. Todo este tiempo ha sido difícil no poder pasar las tardes y noches con vos como lo hacíamos antes, pero no quiero convertir esta carta en algo triste por eso te quiero recordar lo bonito que se siente pasar el tiempo contigo, además de que eres la única que me entiende y me soporta jeje pero bueno solo t digo que gracias y ojalá hayan muchos mas momento bonitos junto a ti <333. 
+
+Con amor,
+Gabriel.`
+  },
+  {
+    fecha: "2026-09-27",
+    titulo: "De regreso",
+    contenido: `Princesa, 
+
+Esta carta es solo para decirte que ya puedo seguir actualizando tu pagina y recordarte que si te pasas por aquí más seguido probablemente encuentres cosas nuevas. También voy a aprovechar para recordarte lo mucho que me gustas y que te amo mucho mucho mi niña bonita\u{1F495}. 
+
+Con amor, 
+Gabriel.`
+  },
+  {
+    fecha: "2026-11-10",
+    titulo: "Un año más juntos",
+    contenido: `Querida Lissyanet, 
+
+ Si estás leyendo esto significa que hoy cumplimos un año más juntos. Siendo realistas hay que admitir que este no ha sido un año fácil para nosotros, hemos pasado por numerosos problemas que a pesar de haber sido ya hace meses aun afectan, pero lo importante de todo esto es que lo hemos sabido llevar de la mejor manera posible y demostrando que siempre hay una solución, pero esta carta no es para hablar de cosas malas. Eres para mi la persona más importante que existe y te amo con todo mi corazoncito. Ojalá duremos muchos años más compartiendo momentos tan hermosos como los que hemos creado hasta ahora. Se me hace imposible pensar una vida en la que no te hubiera conocido, sería terrible no poder apreciar esos hermosos ojos y esa sonrisa sonrisa que no para de enamorarme cada día más. Tal vez a veces no demuestro la mucha falta que me haces pero quiero que sepas que si un día me faltas mi vida perdería totalmente el sentido. Espero que te haya gustado el regalo y ojalá duremos muchos años más
+
+Con amor, 
+Gabriel.`
+  },
+  {
+    fecha: "2026-12-10",
+    titulo: "El amor y sus efectos secundarios",
+    contenido: `Querida Lissyanet,
+
+Después de escribir SOBRE EL AMOR Y SUS EFECTOS SECUNDARIOS, creo que no podía dejar de dedicarte unas líneas a ti. Porque, aunque el artículo hable de lo que significa estar enamorado a nuestra edad, hay muchas cosas que no se pueden explicar del todo con palabras y si hay algo que tengo claro es que gran parte de lo que escribí tiene que ver contigo, con nuestras conversaciones, nuestras risas, los pequeños momentos y esa manera tan tuya de hacer que hasta un día cualquiera se convierta en uno especial. Quizás todavía nos quede mucho por aprender sobre el amor, pero me gusta hacerlo contigo. Y si estos son sus efectos secundarios, sinceramente, no tengo ninguna intención de quejarme.
+
+Con cariño, Gabriel.`
+  }
+];
+/* ===== CARTAS_END ===== */
+
+/* ============================================================
+   CARTA AUTOMÁTICA DE CADA MES (activa:false para desactivarla)
+   Las cartas escritas a mano con la misma fecha tienen prioridad.
+   ============================================================ */
+/* ===== MONTHLY_START ===== */
+const CARTA_MENSUAL = {
+  activa: true,
+  dia: 10,
+  desde: "2026-08-13",
+  titulo: "NO DISPONIBLE!!",
+  contenido: `Hay un error en la carta y no se ha podido cargar buen. Intentalo de nuevo más tarde o consulta con el desarrollador: https://wa.me/5359267620`
+};
+/* ===== MONTHLY_END ===== */
+
+/* ============================================================
+   Lógica de la página (no hace falta tocar)
+   ============================================================ */
+const START_DATE = parseLocalDate("2024-11-10");
+const SPECIAL_DATE = parseLocalDate("2026-11-10");
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id);
+const icon = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const sfIcon = (n, c) => `<svg class="${c||''}" viewBox="0 0 ${n==='petal'?24:64} ${n==='petal'?24:64}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+function parseLocalDate(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+const fmtLarga = (d) => d.toLocaleDateString('es-ES', {day:'numeric', month:'long', year:'numeric'});
+const pad = (n) => String(n).padStart(2, '0');
+const dayKey = (d) => d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+const store = {
+  get(k, def){ try{ const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); }catch(_){ return def; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
+};
+
+function cartasMensuales(){
+  if(!CARTA_MENSUAL.activa) return [];
+  let [y, m] = CARTA_MENSUAL.desde.split('-').map(Number);
+  const lim = new Date(); lim.setFullYear(lim.getFullYear() + 3);
+  const out = [];
+  while(true){
+    if(m > 12){ m = 1; y++; }
+    if(new Date(y, m-1, CARTA_MENSUAL.dia) > lim) break;
+    out.push({fecha:`${y}-${pad(m)}-${pad(CARTA_MENSUAL.dia)}`, titulo:CARTA_MENSUAL.titulo, contenido:CARTA_MENSUAL.contenido});
+    m++;
+  }
+  return out;
+}
+function todasLasCartas(){
+  const manual = new Set(CARTAS.map(c => c.fecha));
+  return [...CARTAS, ...cartasMensuales().filter(c => !manual.has(c.fecha))]
+    .map(c => ({carta:c, fecha:parseLocalDate(c.fecha), key:c.fecha})).sort((a, b) => a.fecha - b.fecha);
+}
+
+/* ---------- sonidos (Web Audio, sin archivos) ---------- */
+const SND = {on: store.get('sfx', true)};
+let AC = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(_){} } if(AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, t, d, type, v, f2){
+  const c = ac(); if(!c) return;
+  const o = c.createOscillator(), g = c.createGain(), n = c.currentTime + t;
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, n);
+  if(f2) o.frequency.exponentialRampToValueAtTime(f2, n + d);
+  g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(v, n + .012); g.gain.exponentialRampToValueAtTime(.0001, n + d);
+  o.connect(g); g.connect(c.destination); o.start(n); o.stop(n + d + .03);
+}
+const SFX = {
+  tap:()=>tone(700,0,.09,'sine',.05,440), swipe:()=>tone(520,0,.06,'triangle',.03,620),
+  open:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.4,'sine',.045)), close:()=>tone(520,0,.12,'sine',.05,300),
+  lock:()=>{tone(150,0,.2,'triangle',.09,90);tone(110,.09,.18,'triangle',.06,80)}, flip:()=>tone(280,0,.28,'sine',.045,760),
+  petal:()=>tone(880+Math.random()*400,0,.22,'sine',.05,1200), sparkle:()=>[1175,1568,2093].forEach((f,i)=>tone(f,i*.06,.3,'sine',.035))
+};
+const sfx = (n) => { if(SND.on && SFX[n]) SFX[n](); };
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if(b && b.id !== 'snd') sfx(b.dataset.sfx || 'tap'); }, true);
+const sndBtn = $('snd');
+function paintSnd(){ sndBtn.innerHTML = icon(SND.on ? 'volume' : 'volume-x'); sndBtn.setAttribute('aria-pressed', SND.on ? 'false' : 'true'); sndBtn.setAttribute('aria-label', SND.on ? 'Silenciar sonidos' : 'Activar sonidos'); }
+sndBtn.addEventListener('click', () => { SND.on = !SND.on; store.set('sfx', SND.on); paintSnd(); sfx('tap'); });
+paintSnd();
+
+/* ---------- nieve navideña ---------- */
+(function(){
+  if(REDUCED) return;
+  const box = $('snow'), n = innerWidth < 600 ? 26 : 44;
+  for(let i = 0; i < n; i++){
+    const s = document.createElement('span'), sn = Math.random() < .4, z = (sn ? 10 : 4) + Math.random() * 7;
+    s.className = 'flake' + (sn ? ' sn' : ''); s.innerHTML = sfIcon(sn ? 'snowflake' : 'flake');
+    s.style.cssText = `left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${(.4+Math.random()*.5).toFixed(2)};--dx:${(Math.random()-.5)*120}px;animation-duration:${(9+Math.random()*12).toFixed(1)}s;animation-delay:${(-Math.random()*20).toFixed(1)}s`;
+    box.appendChild(s);
+  }
+})();
+
+/* ---------- pétalos ---------- */
+const PETALS = ['petal','petal','sf'];
+function petalEl(){ const s = document.createElement('span'); s.className = 'petal'; s.innerHTML = sfIcon(PETALS[Math.floor(Math.random()*3)]); return s; }
+function burst(x, y, n = 14){
+  if(REDUCED) return;
+  for(let i = 0; i < n; i++){
+    const s = petalEl(); s.style.left = x + 'px'; s.style.top = y + 'px';
+    const a = Math.random()*Math.PI*2, r = 60 + Math.random()*110, dx = Math.cos(a)*r, dy = Math.sin(a)*r + 40;
+    const an = s.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.1) rotate(${(Math.random()-.5)*240}deg)`,opacity:0}], {duration:1000+Math.random()*600, easing:'cubic-bezier(.2,.8,.3,1)'});
+    an.onfinish = () => s.remove(); document.body.appendChild(s);
+  }
+}
+function rain(n = 28){
+  if(REDUCED) return;
+  for(let i = 0; i < n; i++){
+    const s = petalEl(); s.style.left = (Math.random()*100) + 'vw'; s.style.top = '-40px'; s.style.width = s.style.height = (16 + Math.random()*16) + 'px';
+    const an = s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${(Math.random()-.5)*160}px,${innerHeight+80}px) rotate(${(Math.random()-.5)*540}deg)`,opacity:.9}], {duration:3200+Math.random()*2400, delay:Math.random()*1200, easing:'cubic-bezier(.4,.1,.6,1)', fill:'backwards'});
+    an.onfinish = () => s.remove(); document.body.appendChild(s);
+  }
+}
+$('heart-btn').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/2, 16); rain(); });
+
+/* ---------- toast ---------- */
+let tT = null;
+function showToast(msg, ic){
+  const t = $('toast'); t.textContent = msg; if(ic) t.insertAdjacentHTML('afterbegin', icon(ic) + ' ');
+  t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ---------- navegación (tab bar) ---------- */
+function setView(v){
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false'));
+  scrollTo({top:0, behavior:'auto'});
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setView(t.dataset.v)));
+
+/* ---------- filtros ---------- */
+let filtro = {estado:'todas', orden:'nuevas'};
+
+/* ---------- lista de cartas ---------- */
+let disp = [], currentIdx = -1;
+function buildData(){
+  const now = new Date(), todas = todasLasCartas();
+  disp = todas.filter(c => now >= c.fecha);
+  const bloq = todas.filter(c => now < c.fecha).slice(0, 2);
+  return {now, abiertas:disp, bloq};
+}
+function renderList(){
+  const {now, abiertas, bloq} = buildData();
+  let items = [...abiertas.map(c => ({...c, unlocked:true})), ...bloq.map(c => ({...c, unlocked:false}))];
+  const e = filtro.estado;
+  if(e === 'abiertas') items = items.filter(c => c.unlocked);
+  if(e === 'bloqueadas') items = items.filter(c => !c.unlocked);
+  items.sort((a, b) => filtro.orden === 'nuevas' ? b.fecha - a.fecha : a.fecha - b.fecha);
+  const list = $('list'); list.innerHTML = '';
+  $('filt').classList.toggle('active', filtro.estado !== 'todas' || filtro.orden !== 'nuevas');
+  if(!items.length){ list.innerHTML = '<div class="empty">No hay cartas con este filtro.</div>'; return; }
+  // SOLO 4 CARTAS en la lista principal
+  items.slice(0, 4).forEach((c, i) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'carta glass' + (c.unlocked ? '' : ' locked'); b.style.setProperty('--i', Math.min(i, 8));
+    b.dataset.sfx = c.unlocked ? 'open' : 'lock';
+    const nueva = c.unlocked && (now - c.fecha) / 86400000 < 10;
+    const rem = Math.max(0, Math.ceil((c.fecha - now) / 86400000));
+    b.innerHTML = `${nueva ? '<span class="sticker">' + icon('sparkle') + ' nueva</span>' : ''}
+      <div class="ci">${icon(c.unlocked ? 'mail' : 'gift')}</div>
+      <div class="cb"><div class="cd"></div><div class="ct"></div><div class="cs"></div></div>`;
+    b.querySelector('.cd').textContent = fmtLarga(c.fecha);
+    b.querySelector('.ct').textContent = c.unlocked ? c.carta.titulo : 'Carta bloqueada';
+    b.querySelector('.cs').textContent = c.unlocked ? 'toca para abrir' : (rem <= 0 ? 'se abre hoy' : `se abre en ${rem} día${rem === 1 ? '' : 's'}`);
+    b.addEventListener('click', () => {
+      if(c.unlocked){ const r = b.getBoundingClientRect(); burst(r.left + 44, r.top + r.height/2, 8); openLetter(c.key); }
+      else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); showToast(`Todavía no. Se abre el ${fmtLarga(c.fecha)} (faltan ${Math.max(1, rem)} día${rem === 1 ? '' : 's'}).`, 'lock'); }
+    });
+    list.appendChild(b);
+  });
+}
+function refresh(){ renderList(); }
+
+/* ---------- modal de carta ---------- */
+const modal = $('modal'); let lastFocus = null;
+function showLetter(i){
+  const it = disp[i]; if(!it) return; currentIdx = i;
+  $('letter-date').textContent = fmtLarga(it.fecha); $('letter-title').textContent = it.carta.titulo; $('letter-body').textContent = it.carta.contenido;
+  $('letter-scroll').scrollTop = 0; $('letter-nav').hidden = disp.length <= 1;
+  $('letter-prev').disabled = i <= 0; $('letter-next').disabled = i >= disp.length - 1;
+  $('letter-count').textContent = `${i + 1} de ${disp.length}`;
+}
+function openLetter(key){
+  buildData(); const i = disp.findIndex(d => d.key === key); if(i < 0) return;
+  lastFocus = document.activeElement; showLetter(i);
+  modal.classList.add('show'); document.documentElement.classList.add('lock'); $('letter-close').focus();
+}
+function closeLetter(){ modal.classList.remove('show'); if(!sheetBack.classList.contains('show')) document.documentElement.classList.remove('lock'); if(lastFocus) lastFocus.focus(); }
+$('letter-close').addEventListener('click', closeLetter);
+modal.addEventListener('click', (e) => { if(e.target === modal) closeLetter(); });
+$('letter-prev').addEventListener('click', () => showLetter(currentIdx - 1));
+$('letter-next').addEventListener('click', () => showLetter(currentIdx + 1));
+
+/* ---------- interfaz "ver todas" (acordeón temático) ---------- */
+const verTodasBtn = $('ver-todas');
+let allViewOpen = false;
+function renderAllView(){
+  const body = $('sheet-body');
+  const title = $('sheet-title');
+  title.textContent = 'Todas las cartas';
+  body.innerHTML = '';
+  const now = new Date();
+  const todas = todasLasCartas();
+  const abiertas = todas.filter(c => now >= c.fecha);
+  const bloqueadas = todas.filter(c => now < c.fecha);
+  const mkSection = (label, arr, unlocked) => {
+    if(!arr.length) return;
+    const grp = document.createElement('div'); grp.className = 'grp'; grp.textContent = label;
+    body.appendChild(grp);
+    const cont = document.createElement('div'); cont.style.display = 'flex'; cont.style.flexDirection = 'column'; cont.style.gap = '8px';
+    arr.forEach(c => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'carta glass' + (unlocked ? '' : ' locked');
+      row.style.padding = '12px 14px';
+      row.style.animation = 'none';
+      row.dataset.sfx = unlocked ? 'open' : 'lock';
+      const rem = Math.max(0, Math.ceil((c.fecha - now) / 86400000));
+      row.innerHTML = `
+        <div class="ci" style="width:40px;height:40px;border-radius:14px">${icon(unlocked ? 'mail' : 'gift')}</div>
+        <div class="cb"><div class="cd"></div><div class="ct" style="font-size:1rem"></div><div class="cs"></div></div>`;
+      row.querySelector('.cd').textContent = fmtLarga(c.fecha);
+      row.querySelector('.ct').textContent = unlocked ? c.carta.titulo : 'Carta bloqueada';
+      row.querySelector('.cs').textContent = unlocked ? 'toca para abrir' : (rem <= 0 ? 'se abre hoy' : `se abre en ${rem} día${rem === 1 ? '' : 's'}`);
+      row.addEventListener('click', () => {
+        if(unlocked){ closeSheet(); openLetter(c.key); }
+        else { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); showToast(`Todavía no. Se abre el ${fmtLarga(c.fecha)}.`, 'lock'); }
+      });
+      cont.appendChild(row);
+    });
+    body.appendChild(cont);
+  };
+  mkSection('Abiertas', abiertas, true);
+  mkSection('Bloqueadas', bloqueadas, false);
+}
+verTodasBtn.addEventListener('click', () => {
+  allViewOpen = true;
+  renderAllView();
+  sheetBack.classList.add('show');
+  document.documentElement.classList.add('lock');
+  $('sheet-close').focus();
+});
+
+/* ---------- bottom sheet (filtro) ---------- */
+const sheetBack = $('sheet-back'); let sheetFocus = null;
+function openSheet(){
+  allViewOpen = false;
+  sheetFocus = document.activeElement; $('sheet-title').textContent = 'Filtrar cartas'; renderFilter();
+  sheetBack.classList.add('show'); document.documentElement.classList.add('lock'); $('sheet-close').focus();
+}
+function closeSheet(){ sheetBack.classList.remove('show'); if(!modal.classList.contains('show')) document.documentElement.classList.remove('lock'); if(sheetFocus) sheetFocus.focus(); }
+$('sheet-close').addEventListener('click', closeSheet);
+sheetBack.addEventListener('click', (e) => { if(e.target === sheetBack) closeSheet(); });
+$('filt-btn').addEventListener('click', openSheet);
+
+function renderFilter(){
+  const E = [['todas','Todas'],['abiertas','Abiertas'],['bloqueadas','Bloqueadas']], O = [['nuevas','Más recientes'],['antiguas','Más antiguas']];
+  const body = $('sheet-body');
+  body.innerHTML = '<div class="grp">Mostrar</div><div class="chips" id="ch-e"></div><div class="grp">Orden</div><div class="chips" id="ch-o"></div><div style="margin-top:20px;display:flex;gap:10px"><button class="btn soft" id="f-reset" type="button">Restablecer</button><button class="btn" id="f-ok" type="button" style="flex:1">Listo</button></div>';
+  const mk = (box, arr, k) => arr.forEach(([v, t]) => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = t;
+    c.setAttribute('aria-pressed', filtro[k] === v ? 'true' : 'false');
+    c.addEventListener('click', () => { filtro[k] = v; renderList(); renderFilter(); });
+    $(box).appendChild(c);
+  });
+  mk('ch-e', E, 'estado'); mk('ch-o', O, 'orden');
+  $('f-reset').addEventListener('click', () => { filtro = {estado:'todas', orden:'nuevas'}; renderList(); renderFilter(); });
+  $('f-ok').addEventListener('click', closeSheet);
+}
+
+/* ---------- contador ---------- */
+const cEl = {days:$('c-days'), hours:$('c-hours'), mins:$('c-mins'), secs:$('c-secs')}, prev = {};
+function pulse(k, v){ if(prev[k] !== v){ prev[k] = v; if(!REDUCED){ cEl[k].classList.remove('tick'); void cEl[k].offsetWidth; cEl[k].classList.add('tick'); } } }
+function mesesJuntos(now){
+  let m = (now.getFullYear() - START_DATE.getFullYear()) * 12 + (now.getMonth() - START_DATE.getMonth());
+  let a = new Date(START_DATE.getFullYear(), START_DATE.getMonth() + m, START_DATE.getDate());
+  if(a > now){ m--; a = new Date(START_DATE.getFullYear(), START_DATE.getMonth() + m, START_DATE.getDate()); }
+  return {m, d:Math.floor((now - a) / 86400000)};
+}
+let curDay = dayKey(new Date());
+function tick(){
+  const now = new Date(), k = dayKey(now);
+  if(k !== curDay){ curDay = k; refresh(); }
+  const df = now - START_DATE, d = Math.floor(df/86400000), h = Math.floor(df%86400000/3600000), mi = Math.floor(df%3600000/60000), s = Math.floor(df%60000/1000);
+  cEl.days.textContent = d; cEl.hours.textContent = pad(h); cEl.mins.textContent = pad(mi); cEl.secs.textContent = pad(s);
+  pulse('days', d); pulse('hours', h); pulse('mins', mi); pulse('secs', s);
+  const mj = mesesJuntos(now);
+  $('meses').textContent = `${mj.m} ${mj.m === 1 ? 'mes' : 'meses'} y ${mj.d} ${mj.d === 1 ? 'día' : 'días'} juntos`;
+  const rem = Math.max(0, Math.ceil((SPECIAL_DATE - now) / 86400000));
+  if(now >= SPECIAL_DATE) $('sn-count').innerHTML = '¡Mantente atenta! ' + icon('sparkle'); else $('special-days').textContent = rem;
+  const nav = Math.ceil((new Date(now.getFullYear(), 11, 25) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  $('xmas-txt').innerHTML = nav > 0 ? `Faltan <b>${nav}</b> día${nav === 1 ? '' : 's'} para Navidad.` : (nav === 0 ? '<b>¡Feliz Navidad, mi amor!</b>' : 'Gracias por una Navidad más a tu lado.');
+}
+
+/* ---------- teclado ---------- */
+document.addEventListener('keydown', (e) => {
+  const lo = modal.classList.contains('show'), so = sheetBack.classList.contains('show');
+  if(!lo && !so) return;
+  if(e.key === 'Escape'){ lo ? closeLetter() : closeSheet(); return; }
+  if(lo && e.key === 'ArrowLeft' && currentIdx > 0) showLetter(currentIdx - 1);
+  if(lo && e.key === 'ArrowRight' && currentIdx < disp.length - 1) showLetter(currentIdx + 1);
+});
+
+/* ---------- arranque ---------- */
+refresh(); tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
